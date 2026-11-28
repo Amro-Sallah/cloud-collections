@@ -372,6 +372,15 @@ body.aion .aifab{display:none}
 .fb.smn{background:#f1efea;color:#8a877f}.fb.smh{background:#fff4e5;color:#b45309}.fb.smr{background:#e8f7ee;color:#15803d}.fb.smd{background:#fde8e8;color:#b42318}
 .smrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--soft);cursor:pointer;flex-wrap:wrap}.smrow.small{border:0;padding:2px 0 6px}.smc{font-weight:600;min-width:90px}.smi{font-size:12px;color:#6b675f;flex:1;min-width:140px}
 .smp{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}.smp.n{background:#f1efea;color:#8a877f}.smp.h{background:#fff4e5;color:#b45309}.smp.r{background:#e8f7ee;color:#15803d}.smp.d{background:#fde8e8;color:#b42318}.smbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.fsc{display:flex;align-items:center;gap:7px;margin:7px 0 2px;padding:6px 9px;border-radius:9px;font-size:11.5px;background:#f7f6f3;color:#5c584f;border:1px solid #ece9e2}.fsc .fsl{white-space:nowrap}.fsc .fsl b{color:#111}.fsc .fsv{margin-left:auto;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.fsc .fsdots{flex:none}
+.fsc.dc{background:#eef4ff;border-color:#d4e2ff;color:#1d3f8f}.fsc.over{background:#fde8e8;border-color:#f6c9c4;color:#b42318}.fsc.ok{background:#e8f7ee;border-color:#cdebd7;color:#15803d}.fsc.hd{background:#fff4e5;border-color:#fbe0b8;color:#b45309}.fsc.rj,.fsc.bad{background:#fff1f0;border-color:#f6d2cd;color:#b42318}
+.fsdots{display:flex;gap:3px}.fsdots i{width:8px;height:8px;border-radius:50%;background:#d6d3cc}.fsdots i.ok{background:#16a34a}.fsdots i.dc{background:#2563eb}.fsdots i.hd{background:#f59e0b}.fsdots i.rj,.fsdots i.bad,.fsdots i.over{background:#dc2626}
+.fsbox{border-color:#f3d4e4}.fsflow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11px;color:#8a867d;margin-bottom:8px}.fsflow span{background:#f7f6f3;border-radius:6px;padding:2px 7px}.fsflow i{font-style:normal;color:#c9c5bc}
+.fsr{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}.fsr.r1{background:#f1efea;color:#5c584f}.fsr.r2{background:#fff4e5;color:#b45309}.fsr.r3{background:#fde8e8;color:#b42318}
+.fsp{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap;background:#f1efea;color:#8a877f}.fsp.dc{background:#eef4ff;color:#1d3f8f}.fsp.ok{background:#e8f7ee;color:#15803d}.fsp.hd{background:#fff4e5;color:#b45309}.fsp.rj,.fsp.bad{background:#fde8e8;color:#b42318}
+.fst{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef4ff;color:#1d4ed8;white-space:nowrap}.fst.warn{background:#fff4e5;color:#b45309}.fst.over{background:#dc2626;color:#fff}
+.fsh{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;padding-left:24px}.fshi{font-size:10.5px;padding:1px 7px;border-radius:5px;background:#fff1f0;color:#b42318}.fshi.ok{background:#e8f7ee;color:#15803d}
+.btn.fsok:not(:disabled){border-color:#16a34a;color:#15803d}.btn.fsno:not(:disabled){border-color:#dc2626;color:#b42318}
 .tpx{margin-left:auto;flex:none;font-size:10px;font-weight:700;color:#b42318;border:1px solid #f3c4bf;border-radius:4px;padding:0 5px;line-height:16px}
 .cline{font-size:12px;color:#8a867d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .fbs{margin:6px 0 0}.card .fb{font-size:10.5px;font-weight:600;padding:2px 8px}
@@ -488,7 +497,7 @@ function prep(d){
     factory:findCol(d,/factory/i),fob:findCol(d,/fob|\bcm\b/i),color:findCol(d,/^colou?r$/i),qty:findCol(d,/^(qty|quantity|total qty)$/i),
     season:findCol(d,/season|drop/i),date:findCol(d,/final date|arrival|drop date/i),desc:findCol(d,/descrip/i),task:findCol(d,/current task|po status/i)};
   if(d.K.category<0)d.K.category=findCol(d,/category/i);
-  d.tp=d.techpacks||{};d.sg=d.stages||{};d.sm=d.samples||{};d.cm=d.comments||{};if(d.stageList)S.stages=d.stageList;
+  d.tp=d.techpacks||{};d.sg=d.stages||{};d.sm=d.samples||{};d.fs=d.fsamples||{};d.cm=d.comments||{};if(d.stageList)S.stages=d.stageList;
   const kf=r=>norm(String((d.K.code>=0?r.c[d.K.code]:'')||'').trim())||norm(String((d.K.name>=0?r.c[d.K.name]:'')||'').trim());
   const hasImg=r=>r.img&&Object.keys(r.img).some(k=>r.img[k]&&r.img[k]!=='sheet');let last=null;const imgBy={};
   d.rows.forEach(r=>{if(!r.c){last=null;return}let k=kf(r);if(!k&&last)k=last;r.gk=k;last=k||last;if(k&&hasImg(r)&&!imgBy[k])imgBy[k]=r.img});
@@ -528,6 +537,55 @@ function rowStage(d,r){const a=autoStage(d,r),m=manualStage(d,r);if(m&&(!a||stag
 function smColors(d,r){const g=r.gk&&d.groups&&d.groups[r.gk]?d.groups[r.gk]:[r];const K=d.K;const seen=new Map();
   if(K.color>=0)g.forEach(x=>String(x.c[K.color]==null?'':x.c[K.color]).split(/\n|,|[/]/).map(y=>y.trim()).filter(Boolean).forEach(y=>{const k=norm(y);if(!seen.has(k))seen.set(k,y)}));
   return seen.size?[...seen.values()]:['']}
+const FS_H=48;
+function fsGet(d,key,col){const m=d.fs||{};return m[norm(col?key+' | '+col:key)]||null}
+function fsList(d,r){const key=rowKey(d,r);if(!key)return [];return smColors(d,r).map(c=>({c,s:fsGet(d,key,c)}))}
+function fsLeft(s){if(!s||s.s!=='received'||!s.rt)return null;return new Date(s.rt).getTime()+FS_H*36e5-Date.now()}
+function fsDur(ms){const a=Math.abs(ms),h=Math.floor(a/36e5),m=Math.floor(a%36e5/6e4);return h?h+'h '+m+'m':m+'m'}
+function fsTimer(s){const l=fsLeft(s);if(l==null)return '';return `<span class="fst ${l<0?'over':l<12*36e5?'warn':''}" data-rt="${esc(s.rt)}">${l<0?'⚠ '+fsDur(l)+' overdue':'⏳ '+fsDur(l)+' left'}</span>`}
+function fsRound(n){return `<span class="fsr r${Math.min(n,3)}" title="Sample round ${n}">${n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th'} sample</span>`}
+function fsState(s){if(!s)return {k:'n',t:'Not sent yet'};const nx=s.r+1;
+  return s.s==='approved'?{k:'ok',t:'Approved ✓'}:s.s==='rejected'?{k:'rj',t:'Rejected — waiting round '+nx}:s.s==='received'?{k:'dc',t:'Waiting for decision'}:s.s==='disputed'?{k:'bad',t:'Not received ⚠'}:{k:'hd',t:'Handed over — confirm receipt'}}
+function fsCard(d,r){const L=fsList(d,r);if(!L.length)return '';const n=L.length;
+  const ap=L.filter(x=>x.s&&x.s.s==='approved').length,mx=Math.max(0,...L.map(x=>x.s?x.s.r:0));
+  const dec=L.filter(x=>x.s&&x.s.s==='received');const ov=dec.filter(x=>fsLeft(x.s)<0);const soon=dec.map(x=>fsLeft(x.s)).filter(l=>l>=0).sort((a,b)=>a-b)[0];
+  const hd=L.filter(x=>x.s&&(x.s.s==='handed'||x.s.s==='disputed')).length,rj=L.filter(x=>x.s&&x.s.s==='rejected').length;
+  let k,t;if(ov.length){k='over';t='⚠ '+fsDur(fsLeft(ov[0].s)).split(' ')[0]+' late'}else if(dec.length){k='dc';t='⏳ '+fsDur(soon).split(' ')[0]+' left'}else if(L.some(x=>x.s&&x.s.s==='disputed')){k='bad';t='Not received ⚠'}else if(hd){k='hd';t='To confirm'}else if(rj){k='rj';t='Rejected'}else if(ap===n){k='ok';t='Approved ✓'}else if(ap){k='ok';t=ap+'/'+n+' approved'}else{k='n';t='No sample yet'}
+  const dots=n>1?`<span class="fsdots">${L.map(x=>{const st=fsState(x.s);return `<i class="${st.k}${x.s&&x.s.s==='received'&&fsLeft(x.s)<0?' over':''}" title="${esc((x.c||'Style')+': '+(x.s?'R'+x.s.r+' · ':'')+st.t)}"></i>`}).join('')}</span>`:'';
+  return `<div class="fsc ${k}" title="${esc(L.map(x=>(x.c||'Style')+': '+(x.s?'round '+x.s.r+' · ':'')+fsState(x.s).t).join('\n'))}"><span class="fsl">🧵 Sample${mx?' <b>R'+mx+'</b>':''}</span>${dots}<span class="fsv">${t}</span></div>`}
+function fsHtml(d,r,key){if(!key)return '';const L=fsList(d,r);const ad=isAdmin();const n=L.length,ap=L.filter(x=>x.s&&x.s.s==='approved').length;
+  const row=x=>{const s=x.s,st=fsState(s);const hist=s&&s.h&&s.h.length?`<div class="fsh">${s.h.map(h=>`<span class="fshi ${h.s==='approved'?'ok':'rj'}" title="${esc((h.db||'')+' · '+fmtT(h.dt)+(h.n?' · '+h.n:''))}">R${h.r} ${h.s==='approved'?'✓':'✕'}${h.n?' '+esc(h.n.slice(0,40)):''}</span>`).join('')}</div>`:'';
+    const info=!s?'':s.s==='approved'?`approved by <b>${esc(s.db)}</b> · ${fmtT(s.dt)}`:s.s==='rejected'?`<span style="color:#b42318">rejected by ${esc(s.db)}: ${esc(s.n)}</span> · ${fmtT(s.dt)}`:s.s==='received'?`${esc(s.hb)} → <b>${esc(s.rb)}</b> · received ${fmtT(s.rt)}`:s.s==='disputed'?`<span style="color:#b42318">${esc(s.rb)}: ${esc(s.n)}</span>`:`handed by ${esc(s.hb)} · ${fmtT(s.ht)}${s.n?' · '+esc(s.n):''}`;
+    return `<label class="smrow fsrow"><input type="checkbox" class="fsck" data-c="${esc(x.c)}"><span class="smc">${esc(x.c||'Whole style')}</span>${s?fsRound(s.r):''}<span class="fsp ${st.k}">${s&&s.pend?'<span class="spin" style="width:11px;height:11px"></span> ':''}${st.t}</span>${fsTimer(s)}<span class="smi">${info}</span>${hist}</label>`};
+  return `<div class="box fsbox" id="fsbox"><h3><span class="av" style="background:#db2777">🧵</span>Fashion samples<span class="sp"></span><span class="sub">${ap}/${n} approved · ${FS_H}h to decide</span></h3><div class="tp">
+   <div class="fsflow"><span>📦 Production hands over</span><i>→</i><span>✓ Fashion receives</span><i>→</i><span>⏳ ${FS_H}h</span><i>→</i><span>👍 Approve / 👎 Reject → next round</span></div>
+   ${n>1?'<label class="smrow small"><input type="checkbox" id="fsall"><span class="muted">Select all colours</span></label>':''}${L.map(row).join('')}
+   <div class="smbtns"><button class="btn sm" id="fsHand" disabled>📦 Hand over sample</button><button class="btn sm" id="fsRecv" disabled>✓ Received</button><button class="btn sm ghost" id="fsDeny" disabled>✕ Not received</button><button class="btn sm fsok" id="fsAppr" disabled>👍 Approve</button><button class="btn sm fsno" id="fsRej" disabled>👎 Reject</button>${ad?'<button class="btn sm ghost" id="fsReset" disabled>Reset</button>':''}<span class="muted" id="fshint" style="align-self:center;font-size:12px">Tick the colours first</span></div></div></div>`}
+async function fsAct(r,key,act,colors,extra){const d=S.data;const prev=Object.assign({},d.fs||{});const me=S.user.name,now=new Date().toISOString();extra=extra||{};
+  d.fs=Object.assign({},d.fs||{});colors.forEach(c=>{const k=norm(c?key+' | '+c:key);const cur=d.fs[k];const h=cur?(cur.h||[]).concat(cur.s==='rejected'||cur.s==='approved'?[cur]:[]):[];
+    if(act==='hand'&&(!cur||cur.s==='rejected'))d.fs[k]={r:cur?cur.r+1:1,s:'handed',hb:me,ht:now,n:extra.note||'',h,pend:1};
+    else if(act==='hand'&&cur&&cur.s==='disputed')d.fs[k]=Object.assign({},cur,{s:'handed',hb:me,ht:now,pend:1});
+    else if(act==='receive'&&cur)d.fs[k]=Object.assign({},cur,{s:'received',rb:me,rt:now,pend:1});
+    else if(act==='deny'&&cur)d.fs[k]=Object.assign({},cur,{s:'disputed',rb:me,rt:now,n:extra.note||'Not received',pend:1});
+    else if((act==='approve'||act==='reject')&&cur)d.fs[k]=Object.assign({},cur,{s:act==='approve'?'approved':'rejected',db:me,dt:now,n:extra.note||cur.n,pend:1});
+    else if(act==='reset')delete d.fs[k]});
+  renderBody();if($('.page'))renderPage();toast('Saving…');
+  try{const res=await call('setFSample',Object.assign({cid:S.cid,tab:S.tab,row:r.r,key,act,colors},extra));d.fs=res.map||{};renderBody();if($('.page'))renderPage();
+    const ok=res.done.length;if(res.errors.length)toast((ok?ok+' done · ':'')+res.errors.join(' · '),!ok);else toast(act==='hand'?`Sample handed over (${ok}) ✓ — Fashion notified`:act==='receive'?`Received ✓ — ${FS_H}h timer started`:act==='approve'?`Approved ✓`:act==='reject'?`Rejected — Production will make the next round`:act==='deny'?'Marked as not received':'Reset ✓')}
+  catch(e){d.fs=prev;renderBody();if($('.page'))renderPage();toast('Not saved — '+e.message,true)}}
+function fsBind(pg,r,key){const box=$('#fsbox',pg);if(!box)return;const cks=[...box.querySelectorAll('.fsck')];const sel=()=>cks.filter(x=>x.checked).map(x=>x.dataset.c);
+  const upd=()=>{const n=sel().length;['#fsHand','#fsRecv','#fsDeny','#fsAppr','#fsRej','#fsReset'].forEach(id=>{const b=$(id,box);if(b)b.disabled=!n});$('#fshint',box).textContent=n?n+' selected':'Tick the colours first';const all=$('#fsall',box);if(all)all.checked=n===cks.length};
+  cks.forEach(x=>x.onchange=upd);if($('#fsall',box))$('#fsall',box).onchange=e=>{cks.forEach(x=>x.checked=e.target.checked);upd()};if(cks.length===1){cks[0].checked=true;upd()}
+  const pop=(anchor,title,body,okTxt,fn)=>{closePop();const p=document.createElement('div');p.className='pop';S.editing=true;
+    p.innerHTML=`<div class="hd"><div class="t">${title}</div><div class="s">${esc(key)} · ${esc(sel().map(c=>c||'Whole style').join(', '))}</div></div><div class="pb">${body}</div><div class="pf"><span style="flex:1"></span><button class="btn sm ghost" id="fsx">Cancel</button><button class="btn sm pri" id="fsok">${okTxt}</button></div>`;
+    place(p,anchor);$('#fsx',p).onclick=closePop;$('#fsok',p).onclick=async()=>{const v=[...p.querySelectorAll('input')].map(x=>x.value);if(p.dataset.req&&!v[0].trim()){toast('Write the reason first',true);return}const c=sel();closePop();await fn(c,v)};return p};
+  $('#fsHand',box).onclick=e=>pop(e.currentTarget,'Hand over sample to Fashion','<div class="field" style="margin-top:0"><label>Note (optional)</label><input class="inp" placeholder="e.g. collar fixed as requested"></div>','Hand over',(c,v)=>fsAct(r,key,'hand',c,{note:v[0]}));
+  $('#fsRecv',box).onclick=()=>fsAct(r,key,'receive',sel());
+  $('#fsDeny',box).onclick=e=>pop(e.currentTarget,'Not received','<div class="field" style="margin-top:0"><label>What happened?</label><input class="inp" placeholder="e.g. nothing arrived yet"></div>','Send',(c,v)=>fsAct(r,key,'deny',c,{note:v[0]||'Not received'}));
+  $('#fsAppr',box).onclick=e=>pop(e.currentTarget,'Approve sample','<div class="field" style="margin-top:0"><label>Comment (optional)</label><input class="inp" placeholder="e.g. approved, go to production"></div>','👍 Approve',(c,v)=>fsAct(r,key,'approve',c,{note:v[0]}));
+  $('#fsRej',box).onclick=e=>{const p=pop(e.currentTarget,'Reject sample','<div class="field" style="margin-top:0"><label>Reason (required) — Production sees it</label><input class="inp" placeholder="e.g. collar too wide, shorten sleeve 2cm"></div>','👎 Reject',(c,v)=>fsAct(r,key,'reject',c,{note:v[0]}));p.dataset.req=1};
+  if($('#fsReset',box))$('#fsReset',box).onclick=()=>fsAct(r,key,'reset',sel())}
+setInterval(()=>document.querySelectorAll('.fst[data-rt]').forEach(el=>{const l=new Date(el.dataset.rt).getTime()+FS_H*36e5-Date.now();el.className='fst '+(l<0?'over':l<12*36e5?'warn':'');el.textContent=l<0?'⚠ '+fsDur(l)+' overdue':'⏳ '+fsDur(l)+' left'}),60000);
 function smGet(d,key,col){const m=d.sm||{};return m[norm(col?key+' | '+col:key)]||null}
 function smList(d,r){const key=rowKey(d,r);if(!key)return [];return smColors(d,r).map(c=>({c,s:smGet(d,key,c)}))}
 function smBadge(d,r){const L=smList(d,r);if(!L.length)return '';const n=L.length,rc=L.filter(x=>x.s&&x.s.s==='received').length,hd=L.filter(x=>x.s&&x.s.s==='handed').length,dp=L.filter(x=>x.s&&x.s.s==='disputed').length;
@@ -589,6 +647,11 @@ function buildTodo(sets){const T=[];const add=(dept,sev,title,sub,ref)=>T.push(O
       const cols=smColors(d,r);if(K.color>=0&&!cols[0])add('fashion','todo','Colours not set · '+name,'add the colours',ref);
       const L=smList(d,r);const notSent=L.filter(x=>!x.s).map(x=>x.c||'style'),wait=L.filter(x=>x.s&&x.s.s==='handed').map(x=>x.c||'style'),bad=L.filter(x=>x.s&&x.s.s==='disputed').map(x=>x.c||'style');
       if(notSent.length&&(idx>=si&&si>=0||(fi&&fi.k==='lt')))add('production',fi&&fi.k==='lt'?'late':'todo','Shoot sample not sent · '+name,notSent.join(', '),ref);
+      const FL=fsList(d,r);const fh=FL.filter(x=>x.s&&x.s.s==='handed').map(x=>x.c||'style'),fd=FL.filter(x=>x.s&&x.s.s==='received'),fr=FL.filter(x=>x.s&&x.s.s==='rejected'),fb=FL.filter(x=>x.s&&x.s.s==='disputed').map(x=>x.c||'style');
+      if(fh.length)add('fashion','act','Confirm sample received · '+name,fh.join(', ')+' handed over by Production',ref);
+      fd.forEach(x=>{const l=fsLeft(x.s);add('fashion',l<0?'late':'act',(l<0?'Sample decision LATE · ':'Approve / reject sample · ')+name,(x.c||'style')+' · round '+x.s.r+' · '+(l<0?fsDur(l)+' overdue':fsDur(l)+' left'),ref)});
+      fr.forEach(x=>add('production','act','Make sample round '+(x.s.r+1)+' · '+name,(x.c||'style')+' rejected: '+(x.s.n||''),ref));
+      if(fb.length){add('production','late','Sample NOT received by Fashion · '+name,fb.join(', '),ref)}
       if(wait.length)add('creative','act','Confirm shoot sample · '+name,wait.join(', ')+' handed over — confirm receipt',ref);
       if(bad.length){add('production','late','Shoot sample NOT received · '+name,bad.join(', '),ref);add('creative','late','Shoot sample NOT received · '+name,bad.join(', '),ref)}
       if(S.user.role!=='admin'){const miss=d.columns.filter((col,k)=>col.owner&&ownerMine(col.owner)&&col.type!=='image'&&!col.computed&&!grp.some(x=>String(x.c[k]==null?'':x.c[k]).trim())).map(x=>x.name);
@@ -780,7 +843,7 @@ function renderCards(){const d=S.data,K=d.K,rows=filtered();let h='<div class="c
     const fi=finalInfo(d,grp);const cx=isCx(d,r,grp);
     h+=`<div class="card${cx?' fcx iscx':fi&&fi.k?' f'+fi.k:''}" data-r="${r.r}"><div class="ph">${cx?'<span class="cxrib">✕ CANCELLED</span>':''}${img?`<img class="px" data-px="${esc(img)}" alt="">`:'<div class="none">No photo</div>'}
 ${(()=>{const s=rowStage(d,r);const dp=s?(s.d||((S.stages[stageIdx(s.s)]||{}).dept)||''):'';return `<div class="bl">${v(K.status)?`<span class="pill dark${fitC(v(K.status))}" title="${esc(v(K.status))}">${esc(v(K.status))}</span>`:''}${dp?`<span class="pill dept" title="Now with ${esc(dp)}">📍 ${esc(dp)}</span>`:''}</div>`})()}</div>
-      <div class="cb"><div class="cn">${rowRecent(d,r)?'<span class="chgdot" title="Edited in the last 7 days"></span>':''}${esc(name)}</div><div class="cc">${esc(v(K.code))}${v(K.season)?' · '+esc(v(K.season)):''}${grp.length>1?` · ${grp.length} sizes/colours`:''}</div>
+      <div class="cb"><div class="cn">${rowRecent(d,r)?'<span class="chgdot" title="Edited in the last 7 days"></span>':''}${esc(name)}</div><div class="cc">${esc(v(K.code))}${v(K.season)?' · '+esc(v(K.season)):''}${grp.length>1?` · ${grp.length} sizes/colours`:''}</div>${fsCard(d,r)}
       ${tp?`<div class="cst"><span class="tpx" style="margin-left:0">PDF tech pack</span></div>`:''}
       ${(()=>{const L=[v(K.category),v(K.ptype),v(K.fabric),v(K.fob)].filter(Boolean);return L.length?`<div class="cline" title="${esc(L.join(' · '))}">${esc(L.join(' · '))}</div>`:''})()}
       <div class="fbs">${fi?fi.h:''}${smBadge(d,r)}${cmCount(d,r)?`<span class="fb" title="Comments">💬 ${cmCount(d,r)}</span>`:''}</div>${(()=>{const s=rowStage(d,r);const n=(S.stages||[]).length||1;const i=s?stageIdx(s.s):-1;return `<div class="stg"><span>${s?'<b>'+esc(s.s)+'</b>':'Stage not set'}</span><span>${s?esc(s.d||''):''}</span></div><div class="prog"><i style="width:${i>=0?Math.round((i+1)/n*100):0}%"></i></div>`})()}<div class="cf"><span>${v(K.factory)?'🏭 '+esc(v(K.factory)):(colors.length?esc(colors.slice(0,3).join(' · ')):'')}</span><span>${K.qty>=0&&(grp.length>1?gq:v(K.qty))?'<b>'+esc(grp.length>1?gq.toLocaleString():v(K.qty))+'</b> pcs':''}</span></div></div></div>`}
@@ -899,7 +962,7 @@ function renderPage(){const d=S.data,r=d.rows.find(x=>x.r===S.cur),pg=$('.page')
        ${isFull()&&key?`<label class="drop" id="drop"><input type="file" id="tpf" accept="application/pdf,image/&#42;" multiple hidden><b>${tps.length?'Upload new version':'Upload tech pack'}</b><br><span class="muted">PDF, or photos (combined into one PDF) · drop here or click</span></label>
        <input class="inp" id="tpl" placeholder="Note (optional) — e.g. v2 after fitting">`:''}
        ${!key?'<div class="muted">Add a style code or name first to attach a tech pack.</div>':''}</div></div></div>
-     <div>${journeyHtml(d,r,key)}${sampleHtml(d,r,key)}${commentsHtml(key)}${variantsHtml(d,r)}${[...mineFirst,...rest].map(g=>`<div class="box"><h3>${g==='General'?'<span class="av" style="background:#8a877f">i</span>':`<span class="av">${esc(g.slice(0,1).toUpperCase())}</span>`}${esc(g==='General'?'Product':g)}${ownerMine(g)?'<span class="sub">· your fields</span>':(S.user.role==='full'&&g!=='General'?'<span class="sub">· view only</span>':'')}<span class="sp"></span><span class="sub">${groups[g].length} fields</span></h3>
+     <div>${journeyHtml(d,r,key)}${fsHtml(d,r,key)}${sampleHtml(d,r,key)}${commentsHtml(key)}${variantsHtml(d,r)}${[...mineFirst,...rest].map(g=>`<div class="box"><h3>${g==='General'?'<span class="av" style="background:#8a877f">i</span>':`<span class="av">${esc(g.slice(0,1).toUpperCase())}</span>`}${esc(g==='General'?'Product':g)}${ownerMine(g)?'<span class="sub">· your fields</span>':(S.user.role==='full'&&g!=='General'?'<span class="sub">· view only</span>':'')}<span class="sp"></span><span class="sub">${groups[g].length} fields</span></h3>
        <div class="kv">${groups[g].map(k=>fieldHtml(d,r,d.columns[k],k)).join('')}</div></div>`).join('')}
        ${isFull()?`<div class="box"><h3><span class="av" style="background:linear-gradient(135deg,#7c3aed,#2563eb)">✨</span>Edit with AI<span class="sp"></span><span class="sub">Arabic or English</span></h3><div class="tp"><textarea class="inp" id="aiq" rows="2" placeholder="e.g. Change the fabric to Modal and the status to In production — or: fill the description from the photo"></textarea><div class="row" style="align-items:center"><label class="btn sm" style="cursor:pointer">📷 Add photo<input type="file" id="aif" accept="image/&#42;" multiple hidden></label><label class="chk muted"><input type="checkbox" id="aip"> Also set as product photo</label><span class="spacer"></span><span class="muted" id="aim"></span><button class="btn sm pri" id="aigo">Apply</button></div></div></div>`:''}
        <div id="cross"></div></div></div>`;
@@ -917,7 +980,7 @@ function renderPage(){const d=S.data,r=d.rows.find(x=>x.r===S.cur),pg=$('.page')
   if($('#px',pg))$('#px',pg).onclick=()=>exportItem(r);
   if($('#aigo',pg)){const fi=$('#aif',pg);fi.onchange=()=>{$('#aim',pg).textContent=fi.files.length?fi.files.length+' photo(s)':''};$('#aigo',pg).onclick=()=>aiEdit(r,pg)}
   pxScan();
-  pg.querySelectorAll('.step.ed').forEach(s=>s.onclick=()=>openStagePop(r,key,s.dataset.s,s));if($('#stgSel',pg))$('#stgSel',pg).onclick=e=>openStagePop(r,key,null,e.currentTarget);sampleBind(pg,r,key);photoBind(pg,r);cmBind(pg,r,key);
+  pg.querySelectorAll('.step.ed').forEach(s=>s.onclick=()=>openStagePop(r,key,s.dataset.s,s));if($('#stgSel',pg))$('#stgSel',pg).onclick=e=>openStagePop(r,key,null,e.currentTarget);fsBind(pg,r,key);sampleBind(pg,r,key);photoBind(pg,r);cmBind(pg,r,key);
   if(S.crossFor===S.cur&&S.crossData)drawCross()}
 async function loadCross(){const d=S.data,r=d.rows.find(x=>x.r===S.cur);if(!r)return;S.crossData=null;S.crossFor=S.cur;
   const keys=[d.K.code>=0?r.c[d.K.code]:'',d.K.name>=0?r.c[d.K.name]:''].filter(Boolean);const el=$('#cross');if(!el)return;
