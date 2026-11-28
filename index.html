@@ -539,7 +539,7 @@ function smColors(d,r){const g=r.gk&&d.groups&&d.groups[r.gk]?d.groups[r.gk]:[r]
   return seen.size?[...seen.values()]:['']}
 const FS_H=48;
 function fsGet(d,key,col){const m=d.fs||{};return m[norm(col?key+' | '+col:key)]||null}
-function fsList(d,r){const key=rowKey(d,r);if(!key)return [];return smColors(d,r).map(c=>({c,s:fsGet(d,key,c)}))}
+function fsList(d,r){const key=rowKey(d,r);if(!key)return [];return [{c:'',s:fsGet(d,key,'')}]}
 function fsLeft(s){if(!s||s.s!=='received'||!s.rt)return null;return new Date(s.rt).getTime()+FS_H*36e5-Date.now()}
 function fsDur(ms){const a=Math.abs(ms),h=Math.floor(a/36e5),m=Math.floor(a%36e5/6e4);return h?h+'h '+m+'m':m+'m'}
 function fsTimer(s){const l=fsLeft(s);if(l==null)return '';return `<span class="fst ${l<0?'over':l<12*36e5?'warn':''}" data-rt="${esc(s.rt)}">${l<0?'⚠ '+fsDur(l)+' overdue':'⏳ '+fsDur(l)+' left'}</span>`}
@@ -551,16 +551,20 @@ function fsCard(d,r){const L=fsList(d,r);if(!L.length)return '';const n=L.length
   const dec=L.filter(x=>x.s&&x.s.s==='received');const ov=dec.filter(x=>fsLeft(x.s)<0);const soon=dec.map(x=>fsLeft(x.s)).filter(l=>l>=0).sort((a,b)=>a-b)[0];
   const hd=L.filter(x=>x.s&&(x.s.s==='handed'||x.s.s==='disputed')).length,rj=L.filter(x=>x.s&&x.s.s==='rejected').length;
   let k,t;if(ov.length){k='over';t='⚠ '+fsDur(fsLeft(ov[0].s)).split(' ')[0]+' late'}else if(dec.length){k='dc';t='⏳ '+fsDur(soon).split(' ')[0]+' left'}else if(L.some(x=>x.s&&x.s.s==='disputed')){k='bad';t='Not received ⚠'}else if(hd){k='hd';t='To confirm'}else if(rj){k='rj';t='Rejected'}else if(ap===n){k='ok';t='Approved ✓'}else if(ap){k='ok';t=ap+'/'+n+' approved'}else{k='n';t='No sample yet'}
-  const dots=n>1?`<span class="fsdots">${L.map(x=>{const st=fsState(x.s);return `<i class="${st.k}${x.s&&x.s.s==='received'&&fsLeft(x.s)<0?' over':''}" title="${esc((x.c||'Style')+': '+(x.s?'R'+x.s.r+' · ':'')+st.t)}"></i>`}).join('')}</span>`:'';
+  const dots='';
   return `<div class="fsc ${k}" title="${esc(L.map(x=>(x.c||'Style')+': '+(x.s?'round '+x.s.r+' · ':'')+fsState(x.s).t).join('\n'))}"><span class="fsl">🧵 Sample${mx?' <b>R'+mx+'</b>':''}</span>${dots}<span class="fsv">${t}</span></div>`}
-function fsHtml(d,r,key){if(!key)return '';const L=fsList(d,r);const ad=isAdmin();const n=L.length,ap=L.filter(x=>x.s&&x.s.s==='approved').length;
-  const row=x=>{const s=x.s,st=fsState(s);const hist=s&&s.h&&s.h.length?`<div class="fsh">${s.h.map(h=>`<span class="fshi ${h.s==='approved'?'ok':'rj'}" title="${esc((h.db||'')+' · '+fmtT(h.dt)+(h.n?' · '+h.n:''))}">R${h.r} ${h.s==='approved'?'✓':'✕'}${h.n?' '+esc(h.n.slice(0,40)):''}</span>`).join('')}</div>`:'';
-    const info=!s?'':s.s==='approved'?`approved by <b>${esc(s.db)}</b> · ${fmtT(s.dt)}`:s.s==='rejected'?`<span style="color:#b42318">rejected by ${esc(s.db)}: ${esc(s.n)}</span> · ${fmtT(s.dt)}`:s.s==='received'?`${esc(s.hb)} → <b>${esc(s.rb)}</b> · received ${fmtT(s.rt)}`:s.s==='disputed'?`<span style="color:#b42318">${esc(s.rb)}: ${esc(s.n)}</span>`:`handed by ${esc(s.hb)} · ${fmtT(s.ht)}${s.n?' · '+esc(s.n):''}`;
-    return `<label class="smrow fsrow"><input type="checkbox" class="fsck" data-c="${esc(x.c)}"><span class="smc">${esc(x.c||'Whole style')}</span>${s?fsRound(s.r):''}<span class="fsp ${st.k}">${s&&s.pend?'<span class="spin" style="width:11px;height:11px"></span> ':''}${st.t}</span>${fsTimer(s)}<span class="smi">${info}</span>${hist}</label>`};
-  return `<div class="box fsbox" id="fsbox"><h3><span class="av" style="background:#db2777">🧵</span>Fashion samples<span class="sp"></span><span class="sub">${ap}/${n} approved · ${FS_H}h to decide</span></h3><div class="tp">
-   <div class="fsflow"><span>📦 Production hands over</span><i>→</i><span>✓ Fashion receives</span><i>→</i><span>⏳ ${FS_H}h</span><i>→</i><span>👍 Approve / 👎 Reject → next round</span></div>
-   ${n>1?'<label class="smrow small"><input type="checkbox" id="fsall"><span class="muted">Select all colours</span></label>':''}${L.map(row).join('')}
-   <div class="smbtns"><button class="btn sm" id="fsHand" disabled>📦 Hand over sample</button><button class="btn sm" id="fsRecv" disabled>✓ Received</button><button class="btn sm ghost" id="fsDeny" disabled>✕ Not received</button><button class="btn sm fsok" id="fsAppr" disabled>👍 Approve</button><button class="btn sm fsno" id="fsRej" disabled>👎 Reject</button>${ad?'<button class="btn sm ghost" id="fsReset" disabled>Reset</button>':''}<span class="muted" id="fshint" style="align-self:center;font-size:12px">Tick the colours first</span></div></div></div>`}
+function fsHtml(d,r,key){if(!key)return '';const s=fsGet(d,key,'');const ad=isAdmin();const st=fsState(s);
+  const hist=s&&s.h&&s.h.length?`<div class="fsh">${s.h.map(h=>`<span class="fshi ${h.s==='approved'?'ok':'rj'}" title="${esc((h.db||'')+' · '+fmtT(h.dt))}">${h.r===1?'1st':h.r===2?'2nd':h.r===3?'3rd':h.r+'th'} ${h.s==='approved'?'✓':'✕'}${h.n?' '+esc(h.n.slice(0,60)):''}</span>`).join('')}</div>`:'';
+  const info=!s?'Production hands over the sample here':s.s==='approved'?`approved by <b>${esc(s.db)}</b> · ${fmtT(s.dt)}${s.n?' · '+esc(s.n):''}`:s.s==='rejected'?`<span style="color:#b42318">rejected by ${esc(s.db)}: ${esc(s.n)}</span> · ${fmtT(s.dt)}`:s.s==='received'?`${esc(s.hb)} → <b>${esc(s.rb)}</b> · received ${fmtT(s.rt)}`:s.s==='disputed'?`<span style="color:#b42318">${esc(s.rb)}: ${esc(s.n)}</span>`:`handed by ${esc(s.hb)} · ${fmtT(s.ht)}${s.n?' · '+esc(s.n):''}`;
+  const B=[];const k=s?s.s:'';
+  if(!s||k==='rejected')B.push(`<button class="btn sm pri" id="fsHand">📦 Hand over ${s?(s.r+1===2?'2nd':s.r+1===3?'3rd':(s.r+1)+'th')+' sample':'sample'}</button>`);
+  if(k==='handed'||k==='disputed'){B.push('<button class="btn sm pri" id="fsRecv">✓ Received</button>');if(k==='handed')B.push('<button class="btn sm ghost" id="fsDeny">✕ Not received</button>');else B.push('<button class="btn sm" id="fsHand">📦 Hand over again</button>')}
+  if(k==='received')B.push('<button class="btn sm fsok" id="fsAppr">👍 Approve</button><button class="btn sm fsno" id="fsRej">👎 Reject</button>');
+  if(ad&&s)B.push('<button class="btn sm ghost" id="fsReset">Reset</button>');
+  return `<div class="box fsbox" id="fsbox"><h3><span class="av" style="background:#db2777">🧵</span>Fashion sample<span class="sp"></span><span class="sub">whole style · ${FS_H}h to decide</span></h3><div class="tp">
+   <div class="fsflow"><span>📦 Production hands over</span><i>→</i><span>✓ Fashion receives</span><i>→</i><span>⏳ ${FS_H}h</span><i>→</i><span>👍 Approve / 👎 Reject → next sample</span></div>
+   <div class="smrow fsrow" style="cursor:default">${s?fsRound(s.r):''}<span class="fsp ${st.k}">${s&&s.pend?'<span class="spin" style="width:11px;height:11px"></span> ':''}${st.t}</span>${fsTimer(s)}<span class="smi">${info}</span>${hist}</div>
+   ${B.length?`<div class="smbtns">${B.join('')}</div>`:''}</div></div>`}
 async function fsAct(r,key,act,colors,extra){const d=S.data;const prev=Object.assign({},d.fs||{});const me=S.user.name,now=new Date().toISOString();extra=extra||{};
   d.fs=Object.assign({},d.fs||{});colors.forEach(c=>{const k=norm(c?key+' | '+c:key);const cur=d.fs[k];const h=cur?(cur.h||[]).concat(cur.s==='rejected'||cur.s==='approved'?[cur]:[]):[];
     if(act==='hand'&&(!cur||cur.s==='rejected'))d.fs[k]={r:cur?cur.r+1:1,s:'handed',hb:me,ht:now,n:extra.note||'',h,pend:1};
@@ -571,20 +575,18 @@ async function fsAct(r,key,act,colors,extra){const d=S.data;const prev=Object.as
     else if(act==='reset')delete d.fs[k]});
   renderBody();if($('.page'))renderPage();toast('Saving…');
   try{const res=await call('setFSample',Object.assign({cid:S.cid,tab:S.tab,row:r.r,key,act,colors},extra));d.fs=res.map||{};renderBody();if($('.page'))renderPage();
-    const ok=res.done.length;if(res.errors.length)toast((ok?ok+' done · ':'')+res.errors.join(' · '),!ok);else toast(act==='hand'?`Sample handed over (${ok}) ✓ — Fashion notified`:act==='receive'?`Received ✓ — ${FS_H}h timer started`:act==='approve'?`Approved ✓`:act==='reject'?`Rejected — Production will make the next round`:act==='deny'?'Marked as not received':'Reset ✓')}
+    const ok=res.done.length;if(res.errors.length)toast((ok?ok+' done · ':'')+res.errors.join(' · '),!ok);else toast(act==='hand'?`Sample handed over ✓ — Fashion notified`:act==='receive'?`Received ✓ — ${FS_H}h timer started`:act==='approve'?`Approved ✓`:act==='reject'?`Rejected — Production will make the next round`:act==='deny'?'Marked as not received':'Reset ✓')}
   catch(e){d.fs=prev;renderBody();if($('.page'))renderPage();toast('Not saved — '+e.message,true)}}
-function fsBind(pg,r,key){const box=$('#fsbox',pg);if(!box)return;const cks=[...box.querySelectorAll('.fsck')];const sel=()=>cks.filter(x=>x.checked).map(x=>x.dataset.c);
-  const upd=()=>{const n=sel().length;['#fsHand','#fsRecv','#fsDeny','#fsAppr','#fsRej','#fsReset'].forEach(id=>{const b=$(id,box);if(b)b.disabled=!n});$('#fshint',box).textContent=n?n+' selected':'Tick the colours first';const all=$('#fsall',box);if(all)all.checked=n===cks.length};
-  cks.forEach(x=>x.onchange=upd);if($('#fsall',box))$('#fsall',box).onchange=e=>{cks.forEach(x=>x.checked=e.target.checked);upd()};if(cks.length===1){cks[0].checked=true;upd()}
-  const pop=(anchor,title,body,okTxt,fn)=>{closePop();const p=document.createElement('div');p.className='pop';S.editing=true;
-    p.innerHTML=`<div class="hd"><div class="t">${title}</div><div class="s">${esc(key)} · ${esc(sel().map(c=>c||'Whole style').join(', '))}</div></div><div class="pb">${body}</div><div class="pf"><span style="flex:1"></span><button class="btn sm ghost" id="fsx">Cancel</button><button class="btn sm pri" id="fsok">${okTxt}</button></div>`;
-    place(p,anchor);$('#fsx',p).onclick=closePop;$('#fsok',p).onclick=async()=>{const v=[...p.querySelectorAll('input')].map(x=>x.value);if(p.dataset.req&&!v[0].trim()){toast('Write the reason first',true);return}const c=sel();closePop();await fn(c,v)};return p};
-  $('#fsHand',box).onclick=e=>pop(e.currentTarget,'Hand over sample to Fashion','<div class="field" style="margin-top:0"><label>Note (optional)</label><input class="inp" placeholder="e.g. collar fixed as requested"></div>','Hand over',(c,v)=>fsAct(r,key,'hand',c,{note:v[0]}));
-  $('#fsRecv',box).onclick=()=>fsAct(r,key,'receive',sel());
-  $('#fsDeny',box).onclick=e=>pop(e.currentTarget,'Not received','<div class="field" style="margin-top:0"><label>What happened?</label><input class="inp" placeholder="e.g. nothing arrived yet"></div>','Send',(c,v)=>fsAct(r,key,'deny',c,{note:v[0]||'Not received'}));
-  $('#fsAppr',box).onclick=e=>pop(e.currentTarget,'Approve sample','<div class="field" style="margin-top:0"><label>Comment (optional)</label><input class="inp" placeholder="e.g. approved, go to production"></div>','👍 Approve',(c,v)=>fsAct(r,key,'approve',c,{note:v[0]}));
-  $('#fsRej',box).onclick=e=>{const p=pop(e.currentTarget,'Reject sample','<div class="field" style="margin-top:0"><label>Reason (required) — Production sees it</label><input class="inp" placeholder="e.g. collar too wide, shorten sleeve 2cm"></div>','👎 Reject',(c,v)=>fsAct(r,key,'reject',c,{note:v[0]}));p.dataset.req=1};
-  if($('#fsReset',box))$('#fsReset',box).onclick=()=>fsAct(r,key,'reset',sel())}
+function fsBind(pg,r,key){const box=$('#fsbox',pg);if(!box)return;const sel=()=>[''];const on=(id,f)=>{const b=$(id,box);if(b)b.onclick=f};
+  const pop=(anchor,title,body,okTxt,fn,req)=>{closePop();const p=document.createElement('div');p.className='pop';S.editing=true;
+    p.innerHTML=`<div class="hd"><div class="t">${title}</div><div class="s">${esc(key)}</div></div><div class="pb">${body}</div><div class="pf"><span style="flex:1"></span><button class="btn sm ghost" id="fsx">Cancel</button><button class="btn sm pri" id="fsok">${okTxt}</button></div>`;
+    place(p,anchor);$('#fsx',p).onclick=closePop;$('#fsok',p).onclick=async()=>{const v=[...p.querySelectorAll('input')].map(x=>x.value);if(req&&!v[0].trim()){toast('Write the reason first',true);return}closePop();await fn(sel(),v)}};
+  on('#fsHand',e=>pop(e.currentTarget,'Hand over sample to Fashion','<div class="field" style="margin-top:0"><label>Note (optional)</label><input class="inp" placeholder="e.g. collar fixed as requested"></div>','Hand over',(c,v)=>fsAct(r,key,'hand',c,{note:v[0]})));
+  on('#fsRecv',()=>fsAct(r,key,'receive',sel()));
+  on('#fsDeny',e=>pop(e.currentTarget,'Not received','<div class="field" style="margin-top:0"><label>What happened?</label><input class="inp" placeholder="e.g. nothing arrived yet"></div>','Send',(c,v)=>fsAct(r,key,'deny',c,{note:v[0]||'Not received'})));
+  on('#fsAppr',e=>pop(e.currentTarget,'Approve sample','<div class="field" style="margin-top:0"><label>Comment (optional)</label><input class="inp" placeholder="e.g. approved, go to production"></div>','👍 Approve',(c,v)=>fsAct(r,key,'approve',c,{note:v[0]})));
+  on('#fsRej',e=>pop(e.currentTarget,'Reject sample','<div class="field" style="margin-top:0"><label>Reason (required) — Production sees it</label><input class="inp" placeholder="e.g. collar too wide, shorten sleeve 2cm"></div>','👎 Reject',(c,v)=>fsAct(r,key,'reject',c,{note:v[0]}),1));
+  on('#fsReset',()=>fsAct(r,key,'reset',sel()))}
 setInterval(()=>document.querySelectorAll('.fst[data-rt]').forEach(el=>{const l=new Date(el.dataset.rt).getTime()+FS_H*36e5-Date.now();el.className='fst '+(l<0?'over':l<12*36e5?'warn':'');el.textContent=l<0?'⚠ '+fsDur(l)+' overdue':'⏳ '+fsDur(l)+' left'}),60000);
 function smGet(d,key,col){const m=d.sm||{};return m[norm(col?key+' | '+col:key)]||null}
 function smList(d,r){const key=rowKey(d,r);if(!key)return [];return smColors(d,r).map(c=>({c,s:smGet(d,key,c)}))}
@@ -648,10 +650,10 @@ function buildTodo(sets){const T=[];const add=(dept,sev,title,sub,ref)=>T.push(O
       const L=smList(d,r);const notSent=L.filter(x=>!x.s).map(x=>x.c||'style'),wait=L.filter(x=>x.s&&x.s.s==='handed').map(x=>x.c||'style'),bad=L.filter(x=>x.s&&x.s.s==='disputed').map(x=>x.c||'style');
       if(notSent.length&&(idx>=si&&si>=0||(fi&&fi.k==='lt')))add('production',fi&&fi.k==='lt'?'late':'todo','Shoot sample not sent · '+name,notSent.join(', '),ref);
       const FL=fsList(d,r);const fh=FL.filter(x=>x.s&&x.s.s==='handed').map(x=>x.c||'style'),fd=FL.filter(x=>x.s&&x.s.s==='received'),fr=FL.filter(x=>x.s&&x.s.s==='rejected'),fb=FL.filter(x=>x.s&&x.s.s==='disputed').map(x=>x.c||'style');
-      if(fh.length)add('fashion','act','Confirm sample received · '+name,fh.join(', ')+' handed over by Production',ref);
-      fd.forEach(x=>{const l=fsLeft(x.s);add('fashion',l<0?'late':'act',(l<0?'Sample decision LATE · ':'Approve / reject sample · ')+name,(x.c||'style')+' · round '+x.s.r+' · '+(l<0?fsDur(l)+' overdue':fsDur(l)+' left'),ref)});
-      fr.forEach(x=>add('production','act','Make sample round '+(x.s.r+1)+' · '+name,(x.c||'style')+' rejected: '+(x.s.n||''),ref));
-      if(fb.length){add('production','late','Sample NOT received by Fashion · '+name,fb.join(', '),ref)}
+      if(fh.length)add('fashion','act','Confirm sample received · '+name,'handed over by Production',ref);
+      fd.forEach(x=>{const l=fsLeft(x.s);add('fashion',l<0?'late':'act',(l<0?'Sample decision LATE · ':'Approve / reject sample · ')+name,'sample '+x.s.r+' · '+(l<0?fsDur(l)+' overdue':fsDur(l)+' left'),ref)});
+      fr.forEach(x=>add('production','act','Make sample '+(x.s.r+1)+' · '+name,'rejected: '+(x.s.n||''),ref));
+      if(fb.length){add('production','late','Sample NOT received by Fashion · '+name,'check with Fashion',ref)}
       if(wait.length)add('creative','act','Confirm shoot sample · '+name,wait.join(', ')+' handed over — confirm receipt',ref);
       if(bad.length){add('production','late','Shoot sample NOT received · '+name,bad.join(', '),ref);add('creative','late','Shoot sample NOT received · '+name,bad.join(', '),ref)}
       if(S.user.role!=='admin'){const miss=d.columns.filter((col,k)=>col.owner&&ownerMine(col.owner)&&col.type!=='image'&&!col.computed&&!grp.some(x=>String(x.c[k]==null?'':x.c[k]).trim())).map(x=>x.name);
