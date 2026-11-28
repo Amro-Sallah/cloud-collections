@@ -381,6 +381,14 @@ body.aion .aifab{display:none}
 .fst{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef4ff;color:#1d4ed8;white-space:nowrap}.fst.warn{background:#fff4e5;color:#b45309}.fst.over{background:#dc2626;color:#fff}
 .fsh{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;padding-left:24px}.fshi{font-size:10.5px;padding:1px 7px;border-radius:5px;background:#fff1f0;color:#b42318}.fshi.ok{background:#e8f7ee;color:#15803d}
 .btn.fsok:not(:disabled){border-color:#16a34a;color:#15803d}.btn.fsno:not(:disabled){border-color:#dc2626;color:#b42318}
+.pqbox{border-color:#cdeae5}.pqi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}.pqi.approved{border-color:#bfe5cc;background:#f6fcf8}.pqi.returned{border-color:#f6d2cd;background:#fff8f7}
+.pqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pqh b{font-size:14px}.pqt{margin-left:auto;font-size:20px;font-weight:800}.pqt small{font-size:11px;font-weight:500;color:#8a867d}
+.pqg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;margin:10px 0 6px}.pqg span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#8a867d}.pqg b{font-size:13px;font-weight:600}
+.pqm{font-size:11.5px}.pqhist{font-size:12px;margin-top:6px}.pqhist summary{cursor:pointer;color:#555}.pqhist div{padding:3px 0;border-bottom:1px dashed var(--line)}.pqhist s{color:#b42318}
+.pqform{border:1px dashed #9fd3c9;border-radius:12px;padding:12px;margin-top:10px;background:#f7fcfb}.pqfg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pqfg label{font-size:11.5px;color:#555;display:flex;flex-direction:column;gap:4px}.pqfg .w2{grid-column:span 3}.pqtot{margin:10px 0 4px;font-size:13px}.pqtot b{font-size:18px}
+#pqb .cgt{overflow:auto}#pqb td{white-space:nowrap}
+.fb.pqok{background:#e8f7ee;color:#15803d}.fb.pqsub{background:#fff4e5;color:#b45309}.fb.pqno{background:#f1efea;color:#8a877f}
+@media(max-width:820px){.pqg,.pqfg{grid-template-columns:1fr 1fr}.pqfg .w2{grid-column:span 2}}
 .tpx{margin-left:auto;flex:none;font-size:10px;font-weight:700;color:#b42318;border:1px solid #f3c4bf;border-radius:4px;padding:0 5px;line-height:16px}
 .cline{font-size:12px;color:#8a867d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .fbs{margin:6px 0 0}.card .fb{font-size:10.5px;font-weight:600;padding:2px 8px}
@@ -395,7 +403,7 @@ body.aion .aifab{display:none}
 <script>
 const S={token:null,user:null,collections:[],cid:null,tabsMeta:null,tab:null,data:null,f:{q:'',cols:{},mine:false},view:'cards',editing:false,cur:null,tc:{},opts:{}};
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const QUIET=new Set(['comments','mentions','people','budget','notifs','feed','aiWarm','imgs','pushKey','pushSub','tabs','tab','opts','me','status','users','history','item','aiSettings']);
+const QUIET=new Set(['quotes','quotesAll','comments','mentions','people','budget','notifs','feed','aiWarm','imgs','pushKey','pushSub','tabs','tab','opts','me','status','users','history','item','aiSettings']);
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b){S.lastBtn=b;S.lastBtnT=Date.now()}},true);
 function call(action,payload){if(QUIET.has(action))return call0(action,payload);S.busy=(S.busy||0)+1;document.body.classList.add('busy');
   const b=S.lastBtn&&Date.now()-S.lastBtnT<1500&&document.body.contains(S.lastBtn)?S.lastBtn:null;if(b){b.classList.add('busyb');b.disabled=true;S.lastBtn=null}
@@ -497,7 +505,7 @@ function prep(d){
     factory:findCol(d,/factory/i),fob:findCol(d,/fob|\bcm\b/i),color:findCol(d,/^colou?r$/i),qty:findCol(d,/^(qty|quantity|total qty)$/i),
     season:findCol(d,/season|drop/i),date:findCol(d,/final date|arrival|drop date/i),desc:findCol(d,/descrip/i),task:findCol(d,/current task|po status/i)};
   if(d.K.category<0)d.K.category=findCol(d,/category/i);
-  d.tp=d.techpacks||{};d.sg=d.stages||{};d.sm=d.samples||{};d.fs=d.fsamples||{};d.cm=d.comments||{};if(d.stageList)S.stages=d.stageList;
+  d.tp=d.techpacks||{};d.sg=d.stages||{};d.sm=d.samples||{};d.fs=d.fsamples||{};d.pq=d.quotes||null;d.cm=d.comments||{};if(d.stageList)S.stages=d.stageList;
   const kf=r=>norm(String((d.K.code>=0?r.c[d.K.code]:'')||'').trim())||norm(String((d.K.name>=0?r.c[d.K.name]:'')||'').trim());
   const hasImg=r=>r.img&&Object.keys(r.img).some(k=>r.img[k]&&r.img[k]!=='sheet');let last=null;const imgBy={};
   d.rows.forEach(r=>{if(!r.c){last=null;return}let k=kf(r);if(!k&&last)k=last;r.gk=k;last=k||last;if(k&&hasImg(r)&&!imgBy[k])imgBy[k]=r.img});
@@ -537,6 +545,58 @@ function rowStage(d,r){const a=autoStage(d,r),m=manualStage(d,r);if(m&&(!a||stag
 function smColors(d,r){const g=r.gk&&d.groups&&d.groups[r.gk]?d.groups[r.gk]:[r];const K=d.K;const seen=new Map();
   if(K.color>=0)g.forEach(x=>String(x.c[K.color]==null?'':x.c[K.color]).split(/\n|,|[/]/).map(y=>y.trim()).filter(Boolean).forEach(y=>{const k=norm(y);if(!seen.has(k))seen.set(k,y)}));
   return seen.size?[...seen.values()]:['']}
+const PQ_PAY=['25% @ 60/90/120/150 days (A5 · target)','25% @ 45/75/105/135 days (B2 · strong)','25% @ 30/60/90/120 days (standard)','25% @ 45/60/60/75 days (C5 · minimum)'];
+const PQ_LBL={factory:'Factory',cons:'Consumption',fab:'Fabric price',cm:'CM',acc:'Accessories',pay:'Payment plan',del:'Delivery date',file:'File',status:'Status'};
+function canQuote(){return !!S.user&&(isAdmin()||['production','planning'].indexOf(myDept())>=0)}
+function pqN(v){const n=Number(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isNaN(n)?0:n}
+function pqTot(q){return Math.round((pqN(q.cons)*pqN(q.fab)+pqN(q.cm)+pqN(q.acc))*100)/100}
+function pqBadge(d,r){if(!d.pq)return '';const key=rowKey(d,r);if(!key)return '';const x=d.pq[norm(key)];
+  if(x&&x.ok)return `<span class="fb pqok" title="Approved price quote">💰 ${Math.round(x.best).toLocaleString()} ✓</span>`;
+  if(x&&x.sub)return `<span class="fb pqsub" title="Price quote waiting for review">💰 to review</span>`;
+  if(x&&x.n)return `<span class="fb pqno" title="Quote returned">💰 returned</span>`;
+  const si=(S.stages||[]).findIndex(z=>/sampl/i.test(z.name));const st=rowStage(d,r);return st&&si>=0&&stageIdx(st.s)>=si&&!st.cx?'<span class="fb pqno" title="No price quote yet">💰 no price</span>':''}
+function quoteHtml(key){if(!key||!S.data.pq)return '';return `<div class="box pqbox" id="pqbox"><h3><span class="av" style="background:#0f766e">💰</span>Price quote<span class="sp"></span><span class="sub">Planning & Production only</span></h3><div class="tp"><div id="pql"><div class="muted"><span class="spin"></span></div></div><div class="smbtns"><button class="btn sm pri" id="pqNew">+ New price quote</button></div><div id="pqf"></div></div></div>`}
+function pqStat(st){return st==='approved'?'<span class="fsp ok">Approved · ready for PO</span>':st==='returned'?'<span class="fsp rj">Returned</span>':st==='rejected'?'<span class="fsp rj">Rejected</span>':'<span class="fsp dc">Waiting for Planning</span>'}
+function pqRender(list){const box=$('#pql');if(!box)return;const ad=isAdmin(),me=norm(S.user.name);
+  box.innerHTML=list.length?list.map(q=>`<div class="pqi ${q.status}"><div class="pqh"><b>${esc(q.factory)}</b>${pqStat(q.status)}<span class="pqt">${Number(q.total||0).toLocaleString()} <small>EGP / pc</small></span></div>
+   <div class="pqg"><div><span>Consumption</span><b>${esc(q.cons||'—')}</b></div><div><span>Fabric price</span><b>${esc(q.fab||'—')}</b></div><div><span>CM</span><b>${esc(q.cm||'—')}</b></div><div><span>Accessories</span><b>${esc(q.acc||'—')}</b></div><div><span>Payment plan</span><b>${esc(q.pay||'—')}</b></div><div><span>Delivery</span><b>${esc(q.del||'—')}</b></div></div>
+   <div class="pqm muted">${esc(q.by)} · ${fmtT(q.at)}${q.ut&&q.ut!==q.at?' · updated by '+esc(q.ub)+' '+fmtT(q.ut):''}${q.note?' · <span style="color:#b42318">'+esc(q.note)+'</span>':''}${q.fileName?` · <a href="#" class="pqfile" data-id="${esc(q.id)}">📎 ${esc(q.fileName)}</a>`:''}</div>
+   ${q.h&&q.h.length?`<details class="pqhist"><summary>${q.h.length} change${q.h.length>1?'s':''}</summary>${q.h.slice().reverse().map(h=>`<div><b>${esc(h.u)}</b> <span class="muted">${fmtT(h.t)}</span> — ${h.ch.map(c=>esc(PQ_LBL[c.f]||c.f)+': '+'<s>'+esc(c.o||'—')+'</s> → '+esc(c.n||'—')).join(', ')}${h.note?' · '+esc(h.note):''}</div>`).join('')}</details>`:''}
+   <div class="smbtns"><button class="btn sm" data-ed="${esc(q.id)}">✎ Edit</button>${ad&&q.status!=='approved'?`<button class="btn sm fsok" data-dc="approve" data-id="${esc(q.id)}">👍 Approve</button>`:''}${ad&&q.status!=='returned'?`<button class="btn sm fsno" data-dc="return" data-id="${esc(q.id)}">↩ Return</button>`:''}${ad||(norm(q.by)===me&&q.status!=='approved')?`<button class="btn sm ghost" data-del="${esc(q.id)}">Delete</button>`:''}</div></div>`).join(''):'<div class="muted" style="padding:4px 0 6px">No price quote yet. Production adds it as soon as the factory sends a price.</div>'}
+function pqForm(r,key,q){const f=$('#pqf');const d=S.data;const fac=d.K.factory>=0?String(r.c[d.K.factory]||'').trim():'';q=q||{factory:fac};const custom=q.pay&&PQ_PAY.indexOf(q.pay)<0;
+  f.innerHTML=`<div class="pqform"><div class="pqfg"><label>Factory<input class="inp" id="pq_factory" value="${esc(q.factory||'')}"></label><label>Consumption (m / pc)<input class="inp" id="pq_cons" inputmode="decimal" value="${esc(q.cons||'')}"></label><label>Fabric price (EGP / m)<input class="inp" id="pq_fab" inputmode="decimal" value="${esc(q.fab||'')}"></label><label>CM (EGP / pc)<input class="inp" id="pq_cm" inputmode="decimal" value="${esc(q.cm||'')}"></label><label>Accessories (EGP / pc)<input class="inp" id="pq_acc" inputmode="decimal" value="${esc(q.acc||'')}"></label><label>Delivery date<input class="inp" id="pq_del" type="date" value="${esc(q.del||'')}"></label>
+   <label class="w2">Payment plan <span class="muted">(day 0 = delivery + QC)</span><select class="inp" id="pq_paysel">${PQ_PAY.map(x=>`<option ${x===q.pay?'selected':''}>${esc(x)}</option>`).join('')}<option value="__o" ${custom?'selected':''}>Other…</option></select><input class="inp" id="pq_payo" placeholder="Write the payment plan" value="${custom?esc(q.pay):''}" style="${custom?'':'display:none'}"></label>
+   <label class="w2">Factory quote (photo or PDF, optional)<input class="inp" id="pq_file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label></div>
+   <div class="pqtot">Total COGS <b id="pq_tot">0</b> EGP / pc <span class="muted" id="pq_frm"></span></div>
+   <div class="smbtns"><button class="btn sm pri" id="pq_save">${q.id?'Save changes':'Submit quote'}</button><button class="btn sm ghost" id="pq_x">Cancel</button><span class="muted" id="pq_m"></span></div></div>`;
+  const g=k=>$('#pq_'+k,f).value.trim();const calc=()=>{const v={cons:g('cons'),fab:g('fab'),cm:g('cm'),acc:g('acc')};$('#pq_tot',f).textContent=pqTot(v).toLocaleString();$('#pq_frm',f).textContent=`= ${v.cons||0} × ${v.fab||0} + ${v.cm||0} + ${v.acc||0}`};
+  ['cons','fab','cm','acc'].forEach(k=>$('#pq_'+k,f).oninput=calc);calc();
+  $('#pq_paysel',f).onchange=e=>{$('#pq_payo',f).style.display=e.target.value==='__o'?'':'none'};
+  $('#pq_x',f).onclick=()=>{f.innerHTML=''};f.scrollIntoView({block:'nearest'});
+  $('#pq_save',f).onclick=async e=>{const b=e.currentTarget;const pay=$('#pq_paysel',f).value==='__o'?g('payo'):$('#pq_paysel',f).value;const v={factory:g('factory'),cons:g('cons'),fab:g('fab'),cm:g('cm'),acc:g('acc'),pay,del:g('del')};
+    if(!v.factory){$('#pq_m',f).textContent='Write the factory name';return}
+    let file=null;const fl=$('#pq_file',f).files[0];if(fl){if(fl.size>8e6){$('#pq_m',f).textContent='File is over 8 MB';return}file={name:fl.name,mime:fl.type,data:/^image/.test(fl.type)?(await shrink(fl,1800)||{}).data||await readB64(fl):await readB64(fl)};if(/^image/.test(fl.type))file.mime='image/jpeg'}
+    b.disabled=true;$('#pq_m',f).innerHTML='<span class="spin"></span> Saving…';
+    try{const res=await call('quoteSave',{cid:S.cid,tab:S.tab,row:r.r,key,id:q.id||null,q:v,file});f.innerHTML='';pqRender(res.list);pqSync(key,res.list);toast(q.id?'Quote updated ✓':'Quote sent to Planning ✓')}catch(x){b.disabled=false;$('#pq_m',f).textContent=x.message}}}
+function pqSync(key,list){const d=S.data;if(!d.pq)return;const x={n:list.length,sub:0,ok:0,best:0};list.forEach(q=>{if(q.status==='submitted')x.sub++;if(q.status==='approved'){x.ok++;const t=pqN(q.total);if(!x.best||t<x.best)x.best=t}});d.pq[norm(key)]=x;renderBody()}
+async function quoteBind(pg,r,key){const box=$('#pqbox',pg);if(!box)return;let cur=[];
+  try{cur=await call('quotes',{cid:S.cid,key});pqRender(cur)}catch(e){$('#pql',pg).innerHTML='<div class="muted">'+esc(e.message)+'</div>'}
+  $('#pqNew',box).onclick=()=>pqForm(r,key,null);
+  box.onclick=async e=>{const ed=e.target.closest('[data-ed]'),dc=e.target.closest('[data-dc]'),dl=e.target.closest('[data-del]'),fl=e.target.closest('.pqfile');
+    if(ed){pqForm(r,key,cur.find(q=>q.id===ed.dataset.ed));return}
+    if(fl){e.preventDefault();try{const x=await call('quoteFile',{id:fl.dataset.id});const a=document.createElement('a');a.href='data:'+x.mime+';base64,'+x.data;a.download=x.name;a.click()}catch(y){toast(y.message,true)}return}
+    if(dc){let note='';if(dc.dataset.dc==='return'){note=prompt('What should Production change?')||'';if(!note)return}dc.disabled=true;try{const res=await call('quoteDecide',{id:dc.dataset.id,act:dc.dataset.dc,note});cur=res.list;pqRender(cur);pqSync(key,cur);toast(dc.dataset.dc==='approve'?'Approved — ready for PO ✓':'Returned to Production')}catch(y){dc.disabled=false;toast(y.message,true)}return}
+    if(dl){if(!confirm('Delete this quote?'))return;try{const res=await call('quoteDel',{id:dl.dataset.del});cur=res.list;pqRender(cur);pqSync(key,cur)}catch(y){toast(y.message,true)}}}}
+async function openQuotes(){closeAll();overlay();const m=document.createElement('div');m.className='modal';document.body.appendChild(m);const cname=((S.collections||[]).find(x=>x.id===S.cid)||{}).name||'';
+  m.innerHTML=`<div class="mh"><div class="t">💰 Price quotes · ${esc(cname)}</div><button class="btn sm" id="pqx2">Export for PO</button><button class="btn sm ghost" id="pqx">✕</button></div><div class="mb" id="pqb"><div class="loading"><span class="spin"></span></div></div>`;$('#pqx',m).onclick=closeAll;
+  let list=[];try{list=await call('quotesAll',{cid:S.cid})}catch(e){$('#pqb',m).innerHTML='<div class="muted">'+esc(e.message)+'</div>';return}
+  let f=isAdmin()?'submitted':'all';const nameOf=k=>{const d=S.data;const r=d.rows.find(x=>x.c&&norm(rowKey(d,x))===norm(k));return r&&d.K.name>=0?String(r.c[d.K.name]||''):''};
+  const draw=()=>{const L=list.filter(q=>f==='all'||q.status===f);const cnt=k=>list.filter(q=>k==='all'||q.status===k).length;
+    $('#pqb',m).innerHTML=`<div class="tdchips">${[['all','All'],['submitted','To review'],['approved','Approved'],['returned','Returned']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-f="${k}">${l} <b>${cnt(k)}</b></button>`).join('')}</div>
+     <div class="cgt"><table><thead><tr><th class="c1">Style</th><th>Factory</th><th>Cons.</th><th>Fabric</th><th>CM</th><th>Acc.</th><th>Total COGS</th><th>Payment plan</th><th>Delivery</th><th>Status</th><th>Updated</th></tr></thead><tbody>${L.map(q=>`<tr data-k="${esc(q.key)}" data-t="${esc(q.tab)}" data-r="${q.row}" style="cursor:pointer"><td class="c1"><b>${esc(q.key)}</b> <span class="muted">${esc(nameOf(q.key))}</span></td><td>${esc(q.factory)}</td><td>${esc(q.cons)}</td><td>${esc(q.fab)}</td><td>${esc(q.cm)}</td><td>${esc(q.acc)}</td><td><b>${Number(q.total||0).toLocaleString()}</b></td><td>${esc(q.pay)}</td><td>${esc(q.del)}</td><td>${pqStat(q.status)}</td><td class="muted">${esc(q.ub)} ${fmtT(q.ut)}</td></tr>`).join('')||'<tr><td colspan="11" class="muted">Nothing here.</td></tr>'}</tbody></table></div>`;
+    m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{f=b.dataset.f;draw()});m.querySelectorAll('tr[data-k]').forEach(tr=>tr.onclick=()=>gotoItem(S.cid,tr.dataset.t||S.tab,Number(tr.dataset.r)))};
+  draw();
+  $('#pqx2',m).onclick=()=>{const L=list.filter(q=>f==='all'||q.status===f);const aoa=[['Style code','Style name','Tab','Factory','Consumption (m/pc)','Fabric price (EGP/m)','CM (EGP/pc)','Accessories (EGP/pc)','Total COGS (EGP/pc)','Payment plan','Delivery date','Status','Submitted by','Updated by','Updated at']].concat(L.map(q=>[q.key,nameOf(q.key),q.tab,q.factory,q.cons,q.fab,q.cm,q.acc,q.total,q.pay,q.del,q.status,q.by,q.ub,fmtT(q.ut)]));downloadXlsx([{name:'Price quotes',aoa}],'Price quotes - '+cname)}}
 const FS_H=48;
 function fsGet(d,key,col){const m=d.fs||{};return m[norm(col?key+' | '+col:key)]||null}
 function fsList(d,r){const key=rowKey(d,r);if(!key)return [];return [{c:'',s:fsGet(d,key,'')}]}
@@ -654,6 +714,10 @@ function buildTodo(sets){const T=[];const add=(dept,sev,title,sub,ref)=>T.push(O
       fd.forEach(x=>{const l=fsLeft(x.s);add('fashion',l<0?'late':'act',(l<0?'Sample decision LATE · ':'Approve / reject sample · ')+name,'sample '+x.s.r+' · '+(l<0?fsDur(l)+' overdue':fsDur(l)+' left'),ref)});
       fr.forEach(x=>add('production','act','Make sample '+(x.s.r+1)+' · '+name,'rejected: '+(x.s.n||''),ref));
       if(fb.length){add('production','late','Sample NOT received by Fashion · '+name,'check with Fashion',ref)}
+      if(d.pq&&canQuote()){const x=d.pq[norm(key)];const si2=(S.stages||[]).findIndex(z=>/sampl/i.test(z.name));
+        if(x&&x.sub)add('planning','act','Review price quote · '+name,x.sub+' quote'+(x.sub>1?'s':'')+' waiting for approval',ref);
+        else if(x&&x.n&&!x.ok)add('production','act','Price quote returned · '+name,'update the quote',ref);
+        else if(!x&&st&&si2>=0&&idx>=si2&&!st.cx)add('production','todo','Price quote missing · '+name,'add the factory price as soon as you get it',ref)}
       if(wait.length)add('creative','act','Confirm shoot sample · '+name,wait.join(', ')+' handed over — confirm receipt',ref);
       if(bad.length){add('production','late','Shoot sample NOT received · '+name,bad.join(', '),ref);add('creative','late','Shoot sample NOT received · '+name,bad.join(', '),ref)}
       if(S.user.role!=='admin'){const miss=d.columns.filter((col,k)=>col.owner&&ownerMine(col.owner)&&col.type!=='image'&&!col.computed&&!grp.some(x=>String(x.c[k]==null?'':x.c[k]).trim())).map(x=>x.name);
@@ -800,7 +864,7 @@ function renderMain(keep){const d=S.data,main=$('#main');document.body.classList
     <span class="spacer"></span>
     <div class="seg"><button data-v="cards" class="${S.view==='cards'?'on':''}">Cards</button><button data-v="table" class="${S.view==='table'?'on':''}">Table</button></div>
     ${isFull()&&S.view==='table'?`<button class="chip ${S.f.mine?'on':''}" id="mine" title="Show only the columns you own">My columns</button>`:''}
-    ${isFull()?'<button class="btn sm pri" id="aiNew">✨ AI assistant</button>':''}<button class="btn sm" id="dbBtn">📈 Dashboard</button><button class="btn sm" id="anBtn">📊 Analysis</button><button class="btn sm" id="expV">Export view</button><button class="btn sm" id="expA">Export collection</button><button class="btn sm" id="rel" title="Re-read the sheet, confirm your edits reached it, refresh photos">⇅ Sync</button><span class="stats" id="stats"></span></div>
+    ${isFull()?'<button class="btn sm pri" id="aiNew">✨ AI assistant</button>':''}${canQuote()?'<button class="btn sm" id="pqBtn">💰 Quotes</button>':''}<button class="btn sm" id="dbBtn">📈 Dashboard</button><button class="btn sm" id="anBtn">📊 Analysis</button><button class="btn sm" id="expV">Export view</button><button class="btn sm" id="expA">Export collection</button><button class="btn sm" id="rel" title="Re-read the sheet, confirm your edits reached it, refresh photos">⇅ Sync</button><span class="stats" id="stats"></span></div>
     <div class="stageBar" id="stageBar" style="display:none"></div><div class="wrap" id="body"></div>`;
   const qi=$('#q');let tm;qi.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{S.f.q=qi.value;renderBody();renderStats()},180)};
   main.querySelectorAll('[data-fk]').forEach(b=>b.onclick=()=>openFilter(Number(b.dataset.fk),b));
@@ -809,7 +873,7 @@ function renderMain(keep){const d=S.data,main=$('#main');document.body.classList
   $('#fTP').onclick=()=>{S.f.tp=S.f.tp==null?'sent':S.f.tp==='sent'?'not':null;renderMain()};
   if($('#mine'))$('#mine').onclick=()=>{S.f.mine=!S.f.mine;renderMain()};
   main.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;LS.set('cc_view',S.view);renderMain()});
-  $('#anBtn').onclick=openAnalysis;$('#dbBtn').onclick=openDash;$('#expV').onclick=exportView;$('#expA').onclick=exportCollection;if($('#aiNew'))$('#aiNew').onclick=()=>openAI();
+  $('#anBtn').onclick=openAnalysis;$('#dbBtn').onclick=openDash;if($('#pqBtn'))$('#pqBtn').onclick=openQuotes;$('#expV').onclick=exportView;$('#expA').onclick=exportCollection;if($('#aiNew'))$('#aiNew').onclick=()=>openAI();
   $('#rel').onclick=syncNow;
   renderBody();renderStats();if(keep)window.scrollTo(0,sy)}
 function renderStats(){const d=S.data,rows=filtered().filter(r=>r.c);
@@ -848,7 +912,7 @@ ${(()=>{const s=rowStage(d,r);const dp=s?(s.d||((S.stages[stageIdx(s.s)]||{}).de
       <div class="cb"><div class="cn">${rowRecent(d,r)?'<span class="chgdot" title="Edited in the last 7 days"></span>':''}${esc(name)}</div><div class="cc">${esc(v(K.code))}${v(K.season)?' · '+esc(v(K.season)):''}${grp.length>1?` · ${grp.length} sizes/colours`:''}</div>${fsCard(d,r)}
       ${tp?`<div class="cst"><span class="tpx" style="margin-left:0">PDF tech pack</span></div>`:''}
       ${(()=>{const L=[v(K.category),v(K.ptype),v(K.fabric),v(K.fob)].filter(Boolean);return L.length?`<div class="cline" title="${esc(L.join(' · '))}">${esc(L.join(' · '))}</div>`:''})()}
-      <div class="fbs">${fi?fi.h:''}${smBadge(d,r)}${cmCount(d,r)?`<span class="fb" title="Comments">💬 ${cmCount(d,r)}</span>`:''}</div>${(()=>{const s=rowStage(d,r);const n=(S.stages||[]).length||1;const i=s?stageIdx(s.s):-1;return `<div class="stg"><span>${s?'<b>'+esc(s.s)+'</b>':'Stage not set'}</span><span>${s?esc(s.d||''):''}</span></div><div class="prog"><i style="width:${i>=0?Math.round((i+1)/n*100):0}%"></i></div>`})()}<div class="cf"><span>${v(K.factory)?'🏭 '+esc(v(K.factory)):(colors.length?esc(colors.slice(0,3).join(' · ')):'')}</span><span>${K.qty>=0&&(grp.length>1?gq:v(K.qty))?'<b>'+esc(grp.length>1?gq.toLocaleString():v(K.qty))+'</b> pcs':''}</span></div></div></div>`}
+      <div class="fbs">${fi?fi.h:''}${pqBadge(d,r)}${smBadge(d,r)}${cmCount(d,r)?`<span class="fb" title="Comments">💬 ${cmCount(d,r)}</span>`:''}</div>${(()=>{const s=rowStage(d,r);const n=(S.stages||[]).length||1;const i=s?stageIdx(s.s):-1;return `<div class="stg"><span>${s?'<b>'+esc(s.s)+'</b>':'Stage not set'}</span><span>${s?esc(s.d||''):''}</span></div><div class="prog"><i style="width:${i>=0?Math.round((i+1)/n*100):0}%"></i></div>`})()}<div class="cf"><span>${v(K.factory)?'🏭 '+esc(v(K.factory)):(colors.length?esc(colors.slice(0,3).join(' · ')):'')}</span><span>${K.qty>=0&&(grp.length>1?gq:v(K.qty))?'<b>'+esc(grp.length>1?gq.toLocaleString():v(K.qty))+'</b> pcs':''}</span></div></div></div>`}
   h+='</div>';if(!n)h='<div class="loading">No items match.</div>';
   const b=$('#body');b.innerHTML=h;pxScan();b.onclick=e=>{const c=e.target.closest('.card');if(c)openPage(Number(c.dataset.r))}}
 function visibleCols(){const cols=S.data.columns.map((c,k)=>({...c,k}));if(!S.f.mine)return cols;
@@ -964,7 +1028,7 @@ function renderPage(){const d=S.data,r=d.rows.find(x=>x.r===S.cur),pg=$('.page')
        ${isFull()&&key?`<label class="drop" id="drop"><input type="file" id="tpf" accept="application/pdf,image/&#42;" multiple hidden><b>${tps.length?'Upload new version':'Upload tech pack'}</b><br><span class="muted">PDF, or photos (combined into one PDF) · drop here or click</span></label>
        <input class="inp" id="tpl" placeholder="Note (optional) — e.g. v2 after fitting">`:''}
        ${!key?'<div class="muted">Add a style code or name first to attach a tech pack.</div>':''}</div></div></div>
-     <div>${journeyHtml(d,r,key)}${fsHtml(d,r,key)}${sampleHtml(d,r,key)}${commentsHtml(key)}${variantsHtml(d,r)}${[...mineFirst,...rest].map(g=>`<div class="box"><h3>${g==='General'?'<span class="av" style="background:#8a877f">i</span>':`<span class="av">${esc(g.slice(0,1).toUpperCase())}</span>`}${esc(g==='General'?'Product':g)}${ownerMine(g)?'<span class="sub">· your fields</span>':(S.user.role==='full'&&g!=='General'?'<span class="sub">· view only</span>':'')}<span class="sp"></span><span class="sub">${groups[g].length} fields</span></h3>
+     <div>${journeyHtml(d,r,key)}${fsHtml(d,r,key)}${quoteHtml(key)}${sampleHtml(d,r,key)}${commentsHtml(key)}${variantsHtml(d,r)}${[...mineFirst,...rest].map(g=>`<div class="box"><h3>${g==='General'?'<span class="av" style="background:#8a877f">i</span>':`<span class="av">${esc(g.slice(0,1).toUpperCase())}</span>`}${esc(g==='General'?'Product':g)}${ownerMine(g)?'<span class="sub">· your fields</span>':(S.user.role==='full'&&g!=='General'?'<span class="sub">· view only</span>':'')}<span class="sp"></span><span class="sub">${groups[g].length} fields</span></h3>
        <div class="kv">${groups[g].map(k=>fieldHtml(d,r,d.columns[k],k)).join('')}</div></div>`).join('')}
        ${isFull()?`<div class="box"><h3><span class="av" style="background:linear-gradient(135deg,#7c3aed,#2563eb)">✨</span>Edit with AI<span class="sp"></span><span class="sub">Arabic or English</span></h3><div class="tp"><textarea class="inp" id="aiq" rows="2" placeholder="e.g. Change the fabric to Modal and the status to In production — or: fill the description from the photo"></textarea><div class="row" style="align-items:center"><label class="btn sm" style="cursor:pointer">📷 Add photo<input type="file" id="aif" accept="image/&#42;" multiple hidden></label><label class="chk muted"><input type="checkbox" id="aip"> Also set as product photo</label><span class="spacer"></span><span class="muted" id="aim"></span><button class="btn sm pri" id="aigo">Apply</button></div></div></div>`:''}
        <div id="cross"></div></div></div>`;
@@ -982,7 +1046,7 @@ function renderPage(){const d=S.data,r=d.rows.find(x=>x.r===S.cur),pg=$('.page')
   if($('#px',pg))$('#px',pg).onclick=()=>exportItem(r);
   if($('#aigo',pg)){const fi=$('#aif',pg);fi.onchange=()=>{$('#aim',pg).textContent=fi.files.length?fi.files.length+' photo(s)':''};$('#aigo',pg).onclick=()=>aiEdit(r,pg)}
   pxScan();
-  pg.querySelectorAll('.step.ed').forEach(s=>s.onclick=()=>openStagePop(r,key,s.dataset.s,s));if($('#stgSel',pg))$('#stgSel',pg).onclick=e=>openStagePop(r,key,null,e.currentTarget);fsBind(pg,r,key);sampleBind(pg,r,key);photoBind(pg,r);cmBind(pg,r,key);
+  pg.querySelectorAll('.step.ed').forEach(s=>s.onclick=()=>openStagePop(r,key,s.dataset.s,s));if($('#stgSel',pg))$('#stgSel',pg).onclick=e=>openStagePop(r,key,null,e.currentTarget);fsBind(pg,r,key);quoteBind(pg,r,key);sampleBind(pg,r,key);photoBind(pg,r);cmBind(pg,r,key);
   if(S.crossFor===S.cur&&S.crossData)drawCross()}
 async function loadCross(){const d=S.data,r=d.rows.find(x=>x.r===S.cur);if(!r)return;S.crossData=null;S.crossFor=S.cur;
   const keys=[d.K.code>=0?r.c[d.K.code]:'',d.K.name>=0?r.c[d.K.name]:''].filter(Boolean);const el=$('#cross');if(!el)return;
